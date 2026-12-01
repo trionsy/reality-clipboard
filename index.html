@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e5">
+  <meta name="description" content="把眼前的世界剪下一角，旋转、翻转、再贴到意想不到的地方。">
+  <title>现实剪贴板 · 十二幕纸上解谜</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102b27'/%3E%3Cpath d='M9 8h12v15H9z' fill='%23f5ecd9' transform='rotate(-12 15 15)'/%3E%3Cpath d='M18 20h8m-4-4v8' stroke='%23e9a582' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=37">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8.1 8.1 12 12M8.1 15.9 20 4m-6 10 2 2"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 1.5 6M4 5v6h6"/></symbol>
+    <symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-2-18a6 6 0 0 0-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Zm12 1 4 4m0-4-4 4"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 14h6m-3-3v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 5.3M20 5v6h-6"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3v18M8 7l-5 5 5 5V7Zm8 0 5 5-5 5V7Z"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M8 7h8M8 11h6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7V5Z"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.7m0 3.2h.01"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+  </svg>
+
+  <div id="shell" class="desk">
+    <header class="masthead">
+      <div class="brand"><div class="brand-mark"><svg><use href="#i-cut"/></svg></div><span>纸上工作室</span></div>
+      <div class="mast-right">
+        <span class="mast-note">互动解谜 <i></i> 十二幕剪贴游戏</span>
+        <button type="button" class="tool mast-btn" id="guideBtn" title="查看玩法介绍"><svg><use href="#i-help"/></svg><span>玩法介绍</span></button>
+        <button type="button" class="tool mast-btn" id="coverBtn" title="返回开始界面"><svg><use href="#i-home"/></svg><span>返回封面</span></button>
+      </div>
+    </header>
+    <main class="workspace">
+      <section class="intro" aria-labelledby="title">
+        <p class="kicker" lang="en">Reality Clipboard</p>
+        <h1 id="title">现实<span>剪贴板</span></h1>
+        <p class="intro-copy">剪下眼前的一角，<br>贴出一条意想不到的路。</p>
+      </section>
+      <section id="playground" class="playground" aria-label="解谜工作台">
+        <div class="toolbar">
+          <div class="objective"><span>本幕目标</span><strong id="objective"></strong></div>
+          <div class="tools" aria-label="关卡工具">
+            <button type="button" class="tool" id="resetBtn" title="重来（R）"><svg><use href="#i-reset"/></svg><span>重来</span><kbd>R</kbd></button>
+            <button type="button" class="tool" id="soundBtn" aria-pressed="false" title="切换音效"><svg><use id="soundIcon" href="#i-sound"/></svg><span id="soundLabel">音效</span></button>
+            <button type="button" class="tool" id="codexBtn" title="查看解法图鉴与作品集"><svg><use href="#i-book"/></svg><span>图鉴</span></button>
+            <button type="button" class="tool tool-hint" id="hintBtn" title="提示（H）"><svg><use href="#i-hint"/></svg><span>提示</span><kbd>H</kbd></button>
+          </div>
+        </div>
+        <div class="stage-frame">
+          <div id="stage">
+            <canvas id="game" width="960" height="540" aria-label="游戏画面：拖动框选纸片，点击场景粘贴" aria-describedby="tip"></canvas>
+          </div>
+        </div>
+        <div class="action-strip" id="actionStrip">
+          <div class="action-icon"><svg><use id="actionIcon" href="#i-cut"/></svg></div>
+          <div class="action-copy" id="tip" role="status"><strong id="actionTitle">拖动框选</strong><span id="actionText">从画面中剪下一块你想用的纸片。</span></div>
+          <div class="strip-actions">
+            <button type="button" class="tool strip-btn" id="rotBtn" hidden title="顺时针旋转 90°（E）"><svg><use href="#i-rotate"/></svg><span>旋转</span><kbd>E</kbd></button>
+            <button type="button" class="tool strip-btn" id="flipBtn" hidden title="水平翻转（F）"><svg><use href="#i-flip"/></svg><span>翻转</span><kbd>F</kbd></button>
+            <button type="button" class="tool strip-btn" id="scaleBtn" hidden title="切换大小（S / 滚轮）"><svg><use href="#i-scale"/></svg><span id="scaleLabel">缩放</span><kbd>S</kbd></button>
+            <button type="button" class="tool strip-btn" id="undoBtn" hidden title="撤销上一张贴纸（Z）"><svg><use href="#i-undo"/></svg><span>撤销</span><kbd>Z</kbd></button>
+            <button type="button" class="tool strip-btn" id="scrapAction" hidden>取消</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="bench" aria-label="关卡与解法收藏">
+        <section class="chapters" aria-labelledby="chaptersTitle">
+          <div class="section-label"><h2 id="chaptersTitle">分幕选关</h2><span id="chapterCount">01 / 12</span></div>
+          <ol id="chapterList"></ol>
+        </section>
+        <div class="discovery">
+          <div><span>解法收藏</span><strong id="discoverCount">0 / 36</strong></div>
+          <div id="stamps" aria-hidden="true"></div>
+        </div>
+        <section class="achievements" aria-label="彩蛋勋章">
+          <div class="section-label"><h2>彩蛋勋章</h2><span id="achCount">0 / 8</span></div>
+          <ul id="achList"></ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <section id="coverScreen" class="cover-screen" aria-label="游戏开始界面">
+    <div class="cover-sheet">
+      <div id="coverViewMain">
+        <div class="cover-main-grid">
+          <div class="cover-copy">
+            <p class="cover-kicker" lang="en">Reality Clipboard · 纸上工作室出品</p>
+            <div class="cover-title-row">
+              <h2 class="cover-title">现实<span>剪贴板</span></h2>
+              <span class="cover-seal" aria-hidden="true">十二幕</span>
+            </div>
+            <p class="cover-lead">把眼前的世界剪下一角，旋转、翻转、缩放——再贴到意想不到的地方。</p>
+            <p id="coverProgress" class="cover-progress">12 幕纸上谜题 · 36 种脑洞解法 · 8 枚彩蛋勋章</p>
+            <div class="cover-actions">
+              <button type="button" class="cover-btn cover-btn-primary" id="startPlayBtn">
+                <svg><use href="#i-play"/></svg><span id="startPlayLabel">开始游戏</span>
+              </button>
+              <button type="button" class="cover-btn" id="startFreshBtn" hidden>
+                <svg><use href="#i-reset"/></svg><span>从第一幕重来</span>
+              </button>
+            </div>
+            <div class="cover-subactions">
+              <button type="button" class="cover-btn" id="openGuideBtn"><svg><use href="#i-help"/></svg><span>玩法介绍</span></button>
+              <button type="button" class="cover-btn" id="openChaptersBtn"><svg><use href="#i-grid"/></svg><span>分幕选关</span></button>
+              <button type="button" class="cover-btn" id="coverSoundBtn"><svg><use id="coverSoundIcon" href="#i-sound"/></svg><span id="coverSoundLabel">音效：开</span></button>
+            </div>
+          </div>
+          <div class="cover-visual">
+            <div class="cover-frame">
+              <canvas id="coverCanvas" width="460" height="280" aria-label="剪贴玩法动态演示"></canvas>
+            </div>
+            <div class="cover-steps">
+              <span>① 拖动框选剪下</span>
+              <span>② 旋转 / 翻转 / 缩放</span>
+              <span>③ 点击粘贴改写现实</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="coverViewGuide" hidden>
+        <div class="cover-subhead">
+          <h2>玩法介绍 · 剪贴指南</h2>
+          <button type="button" class="tool" id="guideBackBtn">返回封面</button>
+        </div>
+        <div class="guide-grid">
+          <article class="guide-card">
+            <span class="guide-num">01 · 拖动框选剪下</span>
+            <h3>万物皆可剪贴</h3>
+            <p>在画面中按住拖动，框出至少 24×24 的区域即可剪下纸片。别只盯着普通道具——有时连<strong>标题栏、提示纸、刻度尺、小人甚至终点</strong>都能剪！</p>
+          </article>
+          <article class="guide-card">
+            <span class="guide-num">02 · 剪贴板加工</span>
+            <h3>旋转 · 翻转 · 缩放</h3>
+            <p>剪下的纸片会放进右下角剪贴板，贴出前可自由变换方向与尺寸：<strong>顺时针旋转 90° (E)</strong>、<strong>水平翻转 (F)</strong>、<strong>三档缩放 (S 或滚轮)</strong>。</p>
+          </article>
+          <article class="guide-card">
+            <span class="guide-num">03 · 粘贴改写现实</span>
+            <h3>观察吐槽与机关</h3>
+            <p>点击场景中的合适位置贴上纸片，触发专属机关动画。贴错也没关系，随时按 <strong>Z</strong> 撤销或点「取回纸片」，每幕还能乱贴解锁隐藏彩蛋。</p>
+          </article>
+          <article class="guide-card">
+            <span class="guide-num">04 · 双解法与作品集</span>
+            <h3>12 幕 · 36 种官方解法</h3>
+            <p>全作共 <strong>12 幕 · 36 种官方解法 + 8 枚彩蛋勋章</strong>，每幕都藏着 3 种不同脑洞过法。点击右上角「图鉴」可查看线索并保存 1080×1600 剪贴海报！</p>
+          </article>
+        </div>
+        <div class="shortcut-bar" aria-label="快捷键一览">
+          <span><kbd>E</kbd> 旋转 90°</span>
+          <span><kbd>F</kbd> 水平翻转</span>
+          <span><kbd>S</kbd> / 滚轮 缩放</span>
+          <span><kbd>Z</kbd> 撤销贴纸</span>
+          <span><kbd>H</kbd> 两段提示</span>
+          <span><kbd>R</kbd> 重来本幕</span>
+          <span><kbd>Esc</kbd> / 右键 取消</span>
+        </div>
+        <div class="cover-footer-bar">
+          <button type="button" class="cover-btn cover-btn-primary" id="guideStartBtn">
+            <svg><use href="#i-play"/></svg><span id="guideStartLabel">明白，开始剪贴！</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="coverViewChapters" hidden>
+        <div class="cover-subhead">
+          <h2>分幕选关 · 共 12 幕</h2>
+          <button type="button" class="tool" id="chaptersBackBtn">返回封面</button>
+        </div>
+        <div id="coverChapterGrid" class="cover-chapter-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="folio" aria-labelledby="folioTitle">
+    <div class="folio-head">
+      <div class="folio-tabs" role="tablist">
+        <button type="button" class="tab-btn" id="tabFolio" role="tab" aria-selected="true">作品集</button>
+        <button type="button" class="tab-btn" id="tabCodex" role="tab" aria-selected="false">解法图鉴</button>
+      </div>
+      <button type="button" class="tool" id="closeFolioBtn">返回工作台</button>
+    </div>
+
+    <div id="paneFolio" class="folio-inner">
+      <div class="folio-preview"><div class="folio-sheet"><canvas id="folioCanvas" width="1080" height="1600" role="img" aria-label="本次通关剪贴作品预览"></canvas></div></div>
+      <div class="folio-summary">
+        <p class="kicker"><svg><use href="#i-check"/></svg> 剪贴档案</p>
+        <h2 id="folioTitle">你的剪贴作品集</h2>
+        <p id="folioHint" role="status"></p>
+        <div class="folio-progress"><span>累计发现</span><strong id="folioCount">0 / 36</strong></div>
+        <ul id="remain"></ul>
+        <div class="folio-bar">
+          <button type="button" class="tool tool-hint" id="saveBtn"><svg><use href="#i-download"/></svg>保存 PNG</button>
+          <button type="button" class="tool" id="replayBtn"><svg><use href="#i-reset"/></svg>从第一幕重玩</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="paneCodex" class="codex-pane" hidden>
+      <p class="codex-intro">每幕都藏着 3 种截然不同的通关方式（共 36 种官方解法）。点击任意一幕即可直接跳转尝试不同路线。</p>
+      <div id="codexList" class="codex-grid"></div>
+    </div>
+  </dialog>
+
+  <script defer src="js/config.js?v=37"></script>
+  <script defer src="js/util.js?v=37"></script>
+  <script defer src="js/audio.js?v=37"></script>
+  <script defer src="js/art.js?v=37"></script>
+  <script defer src="js/art-extra.js?v=37"></script>
+  <script defer src="js/art-extra2.js?v=37"></script>
+  <script defer src="js/game.js?v=37"></script>
+  <script defer src="js/main.js?v=37"></script>
+</body>
+</html>
