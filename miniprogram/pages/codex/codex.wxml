@@ -1,0 +1,63 @@
+<view class="codex-page safe-bottom">
+  <view class="tabs">
+    <view class="tab {{tab === 'codex' ? 'active' : ''}}" data-tab="codex" bindtap="onTab">{{ui.folioTabCodex}}</view>
+    <view class="tab {{tab === 'challenges' ? 'active' : ''}}" data-tab="challenges" bindtap="onTab">{{ui.folioTabChallenges}}</view>
+    <view class="tab {{tab === 'folio' ? 'active' : ''}}" data-tab="folio" bindtap="onTab">{{ui.folioTabPoster}}</view>
+  </view>
+
+  <!-- 36 解法图鉴 -->
+  <scroll-view scroll-y class="pane" wx:if="{{tab === 'codex'}}">
+    <view class="summary-strip">
+      <text class="sum-main">{{ui.discoverLabel}} {{foundCount}} / 36</text>
+      <text class="sum-stars">{{starsCount}} ★</text>
+    </view>
+
+    <!-- 12 枚勋章墙 -->
+    <view class="section-card">
+      <text class="sec-title">★ {{ui.achLabel}} ({{achCount}} / 12)</text>
+      <view class="medal-grid">
+        <view class="medal {{item.unlocked ? 'on' : ''}}" wx:for="{{medals}}" wx:key="id">
+          <text class="m-name">{{item.name}}</text>
+          <text class="m-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 12 幕解法列表 -->
+    <view class="act-card" wx:for="{{acts}}" wx:key="id">
+      <view class="act-head">
+        <text class="act-h">{{item.num}} · {{item.title}} {{item.starsStr}}</text>
+        <view class="go-btn" data-idx="{{index}}" bindtap="onJumpAct">{{ui.goAct}}</view>
+      </view>
+      <view class="sol-row {{sol.found ? 'found' : ''}}" wx:for="{{item.sols}}" wx:for-item="sol" wx:key="id">
+        <text class="sol-mark">{{sol.found ? '✓' : '?'}}</text>
+        <text class="sol-txt">{{sol.text}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 6 项创意挑战 -->
+  <scroll-view scroll-y class="pane" wx:if="{{tab === 'challenges'}}">
+    <view class="act-card" wx:for="{{challenges}}" wx:key="id">
+      <view class="act-head">
+        <text class="act-h">🏆 {{item.title}}</text>
+        <text class="done-tag" wx:if="{{item.done}}">✓ {{ui.challengeCompleted}}</text>
+      </view>
+      <text class="ch-p">{{item.desc}}</text>
+      <button class="btn btn-primary ch-btn" hover-class="btn-hover" data-id="{{item.id}}" bindtap="onStartChallenge">
+        {{ui.goChallenge}}
+      </button>
+    </view>
+  </scroll-view>
+
+  <!-- 1080×1600 剪贴作品集海报 -->
+  <view class="pane folio-pane" wx:if="{{tab === 'folio'}}">
+    <view class="poster-box">
+      <canvas type="2d" id="folioCanvas" class="poster-canvas"></canvas>
+    </view>
+    <text class="poster-hint">{{folioHint}}</text>
+    <button class="btn btn-primary save-btn" hover-class="btn-hover" bindtap="onSavePoster">
+      📷 {{ui.folioSave}}
+    </button>
+  </view>
+</view>

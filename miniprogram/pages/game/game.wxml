@@ -1,0 +1,175 @@
+<view class="game-page {{isLandscape ? 'landscape' : 'portrait'}} safe-bottom">
+  <!-- 顶部轻量化手账状态栏 -->
+  <view class="top-bar">
+    <view class="act-pill" bindtap="onToggleDrawer">
+      <text class="act-num">{{actNum}}</text>
+      <text class="act-title">{{actTitle}}</text>
+      <text class="act-arrow">▾</text>
+    </view>
+    <view class="top-tools">
+      <view class="chip {{mode === 'collage' ? 'chip-active' : ''}}" bindtap="onToggleCollage">
+        {{mode === 'collage' ? ui.modeCollage : ui.modeStory}}
+      </view>
+      <view class="chip" bindtap="onToggleLang">{{ui.langSwitch}}</view>
+      <view class="chip" bindtap="onToggleSound">{{muted ? '🔇' : '🔊'}}</view>
+      <view class="chip" bindtap="onOpenCodex">📖</view>
+    </view>
+  </view>
+
+  <!-- 目标 / 挑战提示条 -->
+  <view class="obj-strip {{mode === 'challenge' ? 'challenge-bg' : mode === 'collage' ? 'collage-bg' : ''}}">
+    <text class="obj-tag">{{mode === 'challenge' ? '🏆' : mode === 'collage' ? '🎨' : ui.objectiveTag}}</text>
+    <text class="obj-text">{{objectiveBarText}}</text>
+    <text class="obj-progress">{{foundCount}}/36</text>
+  </view>
+
+  <!-- 主舞台区域 -->
+  <view class="main-area">
+    <view class="stage-wrap">
+      <view class="stage-mat">
+        <canvas
+          type="2d"
+          id="gameCanvas"
+          class="game-canvas"
+          disable-scroll="true"
+          bindtouchstart="onTouchStart"
+          bindtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd"
+          bindtouchcancel="onTouchCancel"
+        ></canvas>
+      </view>
+    </view>
+
+    <!-- 手机端拇指剪贴工坊操作区 -->
+    <view class="thumb-dock">
+      <!-- 动态操作指引条 -->
+      <view class="status-pill {{hasHeld ? 'held' : ''}}">
+        <text class="status-title">{{statusTitle}}</text>
+        <text class="status-copy">{{statusCopy}}</text>
+      </view>
+
+      <!-- 双格剪贴槽 + 快捷工具 -->
+      <view class="slot-row">
+        <view class="slot-box {{activeSlot === 0 ? 'active' : ''}} {{slot0Label ? 'filled' : ''}}" data-idx="0" bindtap="onSwitchSlot">
+          <text class="slot-idx">①</text>
+          <text class="slot-name">{{slot0Label || ui.slotEmpty}}</text>
+          <text class="slot-meta" wx:if="{{slot0Meta}}">{{slot0Meta}}</text>
+        </view>
+        <view class="slot-box {{activeSlot === 1 ? 'active' : ''}} {{slot1Label ? 'filled' : ''}}" data-idx="1" bindtap="onSwitchSlot">
+          <text class="slot-idx">②</text>
+          <text class="slot-name">{{slot1Label || ui.slotEmpty}}</text>
+          <text class="slot-meta" wx:if="{{slot1Meta}}">{{slot1Meta}}</text>
+        </view>
+      </view>
+
+      <!-- 手持纸片变换栏（超大拇指按钮） -->
+      <view class="transform-row" wx:if="{{hasHeld && phase === 'play'}}">
+        <button class="dock-btn {{needRot ? 'pulse' : ''}}" hover-class="btn-hover" bindtap="onRotate">
+          <text class="dock-ico">↻</text>
+          <text class="dock-lbl">{{ui.rotate}}</text>
+        </button>
+        <button class="dock-btn {{needFlip ? 'pulse' : ''}}" hover-class="btn-hover" bindtap="onFlip">
+          <text class="dock-ico">⇄</text>
+          <text class="dock-lbl">{{ui.flip}}</text>
+        </button>
+        <button class="dock-btn {{needScale ? 'pulse' : ''}}" hover-class="btn-hover" bindtap="onScale">
+          <text class="dock-ico">⤢</text>
+          <text class="dock-lbl">{{scaleText}}</text>
+        </button>
+        <button class="dock-btn dock-cancel" hover-class="btn-hover" bindtap="onCancelHeld">
+          <text class="dock-ico">✕</text>
+          <text class="dock-lbl">{{ui.cancel}}</text>
+        </button>
+      </view>
+
+      <!-- 自由拼贴专属栏 -->
+      <view class="transform-row" wx:if="{{!hasHeld && mode === 'collage'}}">
+        <button class="dock-btn dock-primary" hover-class="btn-hover" bindtap="onSaveCollage">
+          <text class="dock-ico">📷</text>
+          <text class="dock-lbl">{{ui.exportCollage}}</text>
+        </button>
+        <button class="dock-btn" hover-class="btn-hover" bindtap="onClearStickers">
+          <text class="dock-ico">🗑</text>
+          <text class="dock-lbl">{{ui.clearStickers}}</text>
+        </button>
+      </view>
+
+      <!-- 常驻底栏工具 -->
+      <view class="utility-row">
+        <button class="dock-btn {{cutMode === 'smart' ? 'dock-teal' : ''}}" hover-class="btn-hover" bindtap="onToggleCutMode">
+          <text class="dock-ico">{{cutMode === 'smart' ? '✦' : '⬜'}}</text>
+          <text class="dock-lbl">{{cutMode === 'smart' ? ui.cutModeSmart : ui.cutModeBox}}</text>
+        </button>
+        <button class="dock-btn" hover-class="btn-hover" disabled="{{!canUndo && !canReclaim}}" bindtap="onUndoOrReclaim">
+          <text class="dock-ico">↩</text>
+          <text class="dock-lbl">{{canReclaim ? ui.reclaim : ui.undo}}</text>
+        </button>
+        <button class="dock-btn dock-primary" hover-class="btn-hover" bindtap="onHint">
+          <text class="dock-ico">💡</text>
+          <text class="dock-lbl">{{ui.hint}}</text>
+        </button>
+        <button class="dock-btn" hover-class="btn-hover" bindtap="onReset">
+          <text class="dock-ico">↺</text>
+          <text class="dock-lbl">{{ui.reset}}</text>
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 过关印章结算弹窗 -->
+  <view class="modal-mask" wx:if="{{clearVisible}}">
+    <view class="paper-card clear-card">
+      <view class="clear-head">
+        <text class="stamp">{{ui.actClearBadge}}</text>
+        <text class="new-pill">{{clearInfo.isNew ? ui.actClearNew : ui.actClearKnown}}</text>
+      </view>
+      <text class="clear-stars">{{clearInfo.starsStr}}</text>
+      <text class="clear-sol">「{{clearInfo.solutionName}}」</text>
+      <text class="clear-sub">{{clearInfo.progressText}}</text>
+      <view class="ch-note {{clearInfo.challengeStatus === 'missed' ? 'missed' : ''}}" wx:if="{{clearInfo.challengeText}}">
+        {{clearInfo.challengeText}}
+      </view>
+      <view class="clear-stats">
+        <view class="cs-col"><text class="cs-lbl">{{ui.statCuts}}</text><text class="cs-val">{{clearInfo.cutsUsed}}</text></view>
+        <view class="cs-col"><text class="cs-lbl">{{ui.statTime}}</text><text class="cs-val">{{clearInfo.elapsedSec}}s</text></view>
+        <view class="cs-col"><text class="cs-lbl">{{ui.statHints}}</text><text class="cs-val">{{clearInfo.hintsUsed}}</text></view>
+      </view>
+      <button class="btn btn-primary full-w" hover-class="btn-hover" bindtap="onClearNext">
+        {{clearInfo.isLastAct ? ui.btnFinishFolio : ui.btnNextAct}}
+      </button>
+      <view class="clear-sub-btns">
+        <button class="btn flex-1" hover-class="btn-hover" bindtap="onClearTryAnother">{{ui.btnTryAnother}}</button>
+        <button class="btn flex-1" hover-class="btn-hover" bindtap="onOpenCodex">{{ui.codex}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 上拉选关抽屉 -->
+  <view class="drawer-mask" wx:if="{{drawerOpen}}" bindtap="onCloseDrawer">
+    <view class="drawer-sheet safe-bottom" catchtap="noop">
+      <view class="drawer-head">
+        <text class="drawer-title">{{ui.chaptersTitle}}</text>
+        <view class="drawer-close" bindtap="onCloseDrawer">✕</view>
+      </view>
+      <scroll-view scroll-y class="drawer-scroll">
+        <view class="drawer-grid">
+          <view
+            class="drawer-item {{index === levelIndex ? 'current' : ''}}"
+            wx:for="{{chapters}}"
+            wx:key="id"
+            data-idx="{{index}}"
+            bindtap="onSelectChapter"
+          >
+            <view class="di-top">
+              <text class="di-num">{{item.num}}</text>
+              <text class="di-name">{{item.title}}</text>
+            </view>
+            <view class="di-dots">
+              <view class="di-dot {{d ? 'found' : ''}}" wx:for="{{item.dots}}" wx:for-item="d" wx:key="*this"></view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

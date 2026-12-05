@@ -1,4 +1,8 @@
-(function () {
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.U = api;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof window !== 'undefined' ? window : this), function () {
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOut = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -34,6 +38,10 @@
   function normRect(x0, y0, x1, y1) {
     const x = Math.min(x0, x1), y = Math.min(y0, y1);
     return { x, y, w: Math.abs(x1 - x0), h: Math.abs(y1 - y0) };
+  }
+
+  function expandRect(r, pad) {
+    return { x: r.x - pad, y: r.y - pad, w: r.w + pad * 2, h: r.h + pad * 2 };
   }
 
   function contains(r, x, y) {
@@ -119,10 +127,10 @@
     get busy() { return this.q.length > 0; }
   }
 
-  window.U = {
+  return {
     clamp, lerp, easeInOut, easeOut, easeIn, easeOutBack,
     rotateCW, flipH, transformDir,
-    normRect, contains, overlap, overlapRect,
+    normRect, expandRect, contains, overlap, overlapRect,
     center, mulberry32, bezier, lerpRect, dist, Runner
   };
-})();
+});

@@ -1,0 +1,542 @@
+.game-page {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 12rpx 18rpx 16rpx;
+  overflow: hidden;
+  background: #F1ECE0;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-bottom: 10rpx;
+}
+
+.act-pill {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 18rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #1D3831;
+  border-radius: 999rpx;
+  max-width: 52%;
+}
+
+.act-num {
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #B54632;
+}
+
+.act-title {
+  font-size: 25rpx;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.act-arrow {
+  font-size: 20rpx;
+  color: #58655B;
+}
+
+.top-tools {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.chip {
+  padding: 10rpx 16rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #B5B9A7;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #1D3831;
+}
+
+.chip-active {
+  background: #1D3831;
+  border-color: #1D3831;
+  color: #FFF9E8;
+}
+
+.obj-strip {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 10rpx 16rpx;
+  margin-bottom: 12rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #C8C6B2;
+  border-radius: 12rpx;
+}
+
+.obj-strip.challenge-bg {
+  background: #FDF1D3;
+  border-color: #D9A438;
+}
+
+.obj-strip.collage-bg {
+  background: #EAF6F3;
+  border-color: #2F7A73;
+}
+
+.obj-tag {
+  padding: 4rpx 10rpx;
+  background: rgba(181, 70, 50, 0.14);
+  color: #B54632;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.obj-text {
+  flex: 1;
+  font-size: 24rpx;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.obj-progress {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #2F7A73;
+  flex-shrink: 0;
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  gap: 12rpx;
+}
+
+.stage-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage-mat {
+  width: 100%;
+  padding: 10rpx;
+  background: #23463C;
+  border: 3rpx solid #18322B;
+  border-radius: 16rpx;
+  box-shadow: 0 6rpx 0 #C7C6B2;
+}
+
+.game-canvas {
+  width: 100%;
+  height: 400rpx;
+  display: block;
+  border-radius: 8rpx;
+  background: #F6EEDC;
+}
+
+/* 手机底部拇指剪贴工坊区 */
+.thumb-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  padding: 16rpx;
+  background: #FFFDF7;
+  border: 2.5rpx solid #1D3831;
+  border-radius: 18rpx;
+  box-shadow: 0 6rpx 0 #C7C6B2;
+}
+
+.status-pill {
+  padding: 10rpx 14rpx;
+  background: #F5EEDC;
+  border-radius: 10rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+}
+
+.status-pill.held {
+  background: #FDECE2;
+  border: 1.5rpx solid #E09F83;
+}
+
+.status-title {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #1D3831;
+}
+
+.status-copy {
+  font-size: 22rpx;
+  color: #58655B;
+  line-height: 1.4;
+}
+
+.slot-row {
+  display: flex;
+  gap: 10rpx;
+}
+
+.slot-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 14rpx;
+  background: #F7F2E3;
+  border: 2rpx dashed #A8AD9B;
+  border-radius: 12rpx;
+}
+
+.slot-box.filled {
+  border-style: solid;
+}
+
+.slot-box.active {
+  border-style: solid;
+  border-color: #2F7A73;
+  background: #EAF6F3;
+}
+
+.slot-idx {
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #2F7A73;
+}
+
+.slot-name {
+  flex: 1;
+  font-size: 23rpx;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slot-meta {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #B54632;
+}
+
+.transform-row, .utility-row {
+  display: flex;
+  gap: 10rpx;
+}
+
+.dock-btn {
+  flex: 1;
+  height: 92rpx;
+  padding: 8rpx 6rpx;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  background: #F7F3E6;
+  border: 2rpx solid #B5B9A7;
+  border-radius: 14rpx;
+  color: #1D3831;
+  line-height: 1.1;
+}
+
+.dock-btn[disabled] {
+  opacity: 0.42;
+}
+
+.dock-btn.dock-primary {
+  background: #1D3831;
+  border-color: #1D3831;
+  color: #FFF9E8;
+}
+
+.dock-btn.dock-teal {
+  background: #EAF6F3;
+  border-color: #2F7A73;
+  color: #1F5B55;
+}
+
+.dock-btn.dock-cancel {
+  background: #B54632;
+  border-color: #B54632;
+  color: #FFFDF7;
+}
+
+.dock-btn.pulse {
+  background: #FDECE4;
+  border-color: #B54632;
+  color: #B54632;
+  box-shadow: 0 0 0 4rpx rgba(181, 70, 50, 0.2);
+}
+
+.dock-ico {
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.dock-lbl {
+  font-size: 21rpx;
+  font-weight: 700;
+}
+
+/* 横屏沉浸模式 */
+.game-page.landscape .main-area {
+  flex-direction: row;
+  align-items: stretch;
+}
+.game-page.landscape .stage-wrap {
+  flex: 1.55;
+}
+.game-page.landscape .thumb-dock {
+  flex: 1;
+  justify-content: space-between;
+}
+
+/* 过关弹窗 */
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(20, 40, 34, 0.66);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx;
+}
+
+.clear-card {
+  width: 100%;
+  max-width: 640rpx;
+  padding: 32rpx 28rpx;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.clear-head {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.stamp {
+  padding: 4rpx 14rpx;
+  border: 3rpx solid #B54632;
+  color: #B54632;
+  font-size: 22rpx;
+  font-weight: 900;
+  transform: rotate(-3deg);
+}
+
+.new-pill {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #2F7A73;
+  color: #FFFDF7;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.clear-stars {
+  font-size: 52rpx;
+  letter-spacing: 10rpx;
+  color: #DF9E26;
+  margin: 6rpx 0;
+}
+
+.clear-sol {
+  font-size: 36rpx;
+  font-weight: 900;
+  margin: 6rpx 0;
+}
+
+.clear-sub {
+  font-size: 24rpx;
+  color: #58655B;
+  margin-bottom: 16rpx;
+}
+
+.ch-note {
+  width: 100%;
+  padding: 12rpx 16rpx;
+  border-radius: 10rpx;
+  margin-bottom: 16rpx;
+  background: #EAF6F3;
+  color: #1F5B55;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.ch-note.missed {
+  background: #FDECE4;
+  color: #B54632;
+}
+
+.clear-stats {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 14rpx;
+  margin-bottom: 22rpx;
+  background: #F5EEDC;
+  border: 2rpx dashed #C8C6B2;
+  border-radius: 12rpx;
+}
+
+.cs-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cs-lbl {
+  font-size: 20rpx;
+  color: #58655B;
+}
+
+.cs-val {
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.full-w {
+  width: 100%;
+  height: 84rpx;
+  font-size: 28rpx;
+}
+
+.clear-sub-btns {
+  width: 100%;
+  display: flex;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+/* 选关抽屉 */
+.drawer-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(20, 40, 34, 0.56);
+  display: flex;
+  align-items: flex-end;
+}
+
+.drawer-sheet {
+  width: 100%;
+  max-height: 75vh;
+  background: #FFFDF7;
+  border-top: 4rpx solid #1D3831;
+  border-radius: 26rpx 26rpx 0 0;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16rpx;
+  margin-bottom: 16rpx;
+  border-bottom: 2rpx solid #C8C6B2;
+}
+
+.drawer-title {
+  font-size: 32rpx;
+  font-weight: 900;
+}
+
+.drawer-close {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #F5EEDC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+}
+
+.drawer-scroll {
+  max-height: 58vh;
+}
+
+.drawer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+}
+
+.drawer-item {
+  padding: 16rpx;
+  border-radius: 12rpx;
+  background: #F5EEDC;
+  border: 2rpx solid #C8C6B2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.drawer-item.current {
+  border-color: #B54632;
+  background: #FDF0E6;
+}
+
+.di-top {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  overflow: hidden;
+}
+
+.di-num {
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #B54632;
+}
+
+.di-name {
+  font-size: 24rpx;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.di-dots {
+  display: flex;
+  gap: 5rpx;
+}
+
+.di-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #D8D4C2;
+}
+
+.di-dot.found {
+  background: #B54632;
+}

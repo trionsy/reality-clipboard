@@ -1,0 +1,72 @@
+/* 全局手账立体纸艺设计系统 */
+page {
+  background-color: #F1ECE0;
+  color: #1D3831;
+  font-family: "PingFang SC", "Helvetica Neue", system-ui, sans-serif;
+  box-sizing: border-box;
+}
+
+view, text, button, scroll-view {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: none;
+}
+
+.paper-card {
+  background: #FFFDF7;
+  border: 3rpx solid #1D3831;
+  border-radius: 18rpx;
+  box-shadow: 0 8rpx 0 #C8C6B2, 0 18rpx 38rpx rgba(29, 56, 49, 0.12);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  height: 76rpx;
+  padding: 0 24rpx;
+  border-radius: 14rpx;
+  border: 2rpx solid #B5B9A7;
+  background: #FFFDF7;
+  color: #1D3831;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.btn-hover {
+  opacity: 0.86;
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: #1D3831;
+  border-color: #1D3831;
+  color: #FFF9E8;
+  box-shadow: 0 6rpx 16rpx rgba(29, 56, 49, 0.24);
+}
+
+.btn-accent {
+  background: #B54632;
+  border-color: #B54632;
+  color: #FFFDF7;
+}
+
+.btn-teal {
+  background: #EAF6F3;
+  border-color: #2F7A73;
+  color: #1F5B55;
+}
+
+.btn-gold {
+  background: #FDF1D3;
+  border-color: #D9A438;
+  color: #6B4A10;
+}
+
+.safe-bottom {
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+}

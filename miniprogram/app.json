@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/cover/cover",
+    "pages/game/game",
+    "pages/codex/codex"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F1ECE0",
+    "navigationBarTitleText": "现实剪贴板",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F1ECE0",
+    "pageOrientation": "auto"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

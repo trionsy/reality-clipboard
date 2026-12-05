@@ -1,0 +1,234 @@
+.codex-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16rpx 22rpx 32rpx;
+  background: #F1ECE0;
+}
+
+.tabs {
+  display: flex;
+  gap: 8rpx;
+  padding: 8rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #1D3831;
+  border-radius: 16rpx;
+  margin-bottom: 18rpx;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 8rpx;
+  border-radius: 12rpx;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #58655B;
+}
+
+.tab.active {
+  background: #1D3831;
+  color: #FFF9E8;
+}
+
+.pane {
+  flex: 1;
+}
+
+.summary-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18rpx 22rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #C8C6B2;
+  border-radius: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.sum-main {
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.sum-stars {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #B67D15;
+}
+
+.section-card {
+  padding: 20rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #C8C6B2;
+  border-radius: 14rpx;
+  margin-bottom: 18rpx;
+}
+
+.sec-title {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 900;
+  margin-bottom: 14rpx;
+}
+
+.medal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10rpx;
+}
+
+.medal {
+  padding: 12rpx 14rpx;
+  border: 1.5rpx dashed #A8AD9B;
+  border-radius: 10rpx;
+  background: #F7F3E6;
+}
+
+.medal.on {
+  border-style: solid;
+  border-color: #B54632;
+  background: #FDF0E6;
+}
+
+.m-name {
+  display: block;
+  font-size: 23rpx;
+  font-weight: 800;
+  color: #58655B;
+}
+
+.medal.on .m-name {
+  color: #B54632;
+}
+
+.m-desc {
+  display: block;
+  font-size: 19rpx;
+  color: #6B756D;
+  margin-top: 4rpx;
+}
+
+.act-card {
+  padding: 20rpx;
+  background: #FFFDF7;
+  border: 2rpx solid #C8C6B2;
+  border-radius: 14rpx;
+  margin-bottom: 14rpx;
+}
+
+.act-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12rpx;
+  margin-bottom: 12rpx;
+  border-bottom: 1.5rpx dashed #C8C6B2;
+}
+
+.act-h {
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.go-btn {
+  padding: 8rpx 18rpx;
+  border-radius: 10rpx;
+  background: #EAF6F3;
+  border: 1.5rpx solid #2F7A73;
+  color: #1F5B55;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.sol-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 6rpx 0;
+  font-size: 24rpx;
+  color: #58655B;
+}
+
+.sol-row.found {
+  color: #1D3831;
+  font-weight: 700;
+}
+
+.sol-mark {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  border: 1.5rpx solid #B5B9A7;
+  text-align: center;
+  line-height: 32rpx;
+  font-size: 20rpx;
+  flex-shrink: 0;
+}
+
+.sol-row.found .sol-mark {
+  background: #B54632;
+  border-color: #B54632;
+  color: #FFFDF7;
+}
+
+.sol-txt {
+  flex: 1;
+  line-height: 1.45;
+}
+
+.done-tag {
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  background: #EAF6F3;
+  color: #1F5B55;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.ch-p {
+  display: block;
+  font-size: 25rpx;
+  color: #58655B;
+  line-height: 1.6;
+  margin-bottom: 16rpx;
+}
+
+.ch-btn {
+  width: 100%;
+  height: 76rpx;
+}
+
+.folio-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.poster-box {
+  width: 540rpx;
+  padding: 16rpx;
+  background: #23463C;
+  border-radius: 16rpx;
+  box-shadow: 0 8rpx 26rpx rgba(20, 40, 34, 0.25);
+}
+
+.poster-canvas {
+  width: 508rpx;
+  height: 752rpx;
+  display: block;
+  background: #F6EEDC;
+}
+
+.poster-hint {
+  margin: 18rpx 0;
+  font-size: 24rpx;
+  color: #58655B;
+  text-align: center;
+}
+
+.save-btn {
+  width: 540rpx;
+  height: 86rpx;
+  font-size: 28rpx;
+}
