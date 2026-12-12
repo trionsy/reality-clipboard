@@ -107,11 +107,27 @@
     $('clearCollageLabel').textContent = I18N.t('clearStickers');
 
     // Cover & Guide
+    $('repoBtnLabel').textContent = I18N.t('githubRepo');
+    $('coverRepoLabel').textContent = I18N.t('githubRepo');
+    $('repoBtn').title = I18N.t('githubRepoTitle');
+    $('coverRepoBtn').title = I18N.t('githubRepoTitle');
     $('coverKicker').textContent = I18N.t('coverKicker');
     $('coverTitleMain').textContent = I18N.t('titleMain');
     $('coverTitleAccent').textContent = I18N.t('titleAccent');
     $('coverSeal').textContent = I18N.t('coverSeal');
     $('coverLead').textContent = I18N.t('coverLead');
+    $('coverBadge1').textContent = I18N.t('coverBadge1');
+    $('coverBadge2').textContent = I18N.t('coverBadge2');
+    $('coverBadge3').textContent = I18N.t('coverBadge3');
+    $('scRot').textContent = I18N.t('scRot');
+    $('scFlip').textContent = I18N.t('scFlip');
+    $('scScale').textContent = I18N.t('scScale');
+    $('scSlots').textContent = I18N.t('scSlots');
+    $('scMode').textContent = I18N.t('scMode');
+    $('scUndo').textContent = I18N.t('scUndo');
+    $('scHint').textContent = I18N.t('scHint');
+    $('scReset').textContent = I18N.t('scReset');
+    $('clearKeyTip').textContent = I18N.t('clearKeyTip');
     $('openGuideLabel').textContent = I18N.t('guide');
     $('openChaptersLabel').textContent = I18N.t('chapters');
     $('openChallengesCoverLabel').textContent = I18N.t('modeChallenge');
@@ -417,7 +433,9 @@
         copy = I18N.t('actionReclaimCopy');
       }
       if (focusHint) {
-        title = lv.hintLevel >= 3 ? I18N.t('hintTier3') : lv.hintLevel === 2 ? I18N.t('hintTier2') : I18N.t('hintTier1');
+        title = lv.hintLevel === 4 ? I18N.t('hintTierState')
+          : lv.hintLevel >= 3 ? I18N.t('hintTier3')
+          : lv.hintLevel === 2 ? I18N.t('hintTier2') : I18N.t('hintTier1');
         copy = focusHint;
         icon = '#i-hint';
       }
@@ -576,8 +594,38 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const sky = ctx.createLinearGradient(0, 0, 0, 198);
-    sky.addColorStop(0, '#FBF3DF'); sky.addColorStop(1, '#EFE2C5');
+    sky.addColorStop(0, '#FCF4E0'); sky.addColorStop(1, '#EFE1C0');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, 460, 280);
+    // Warm golden diagonal studio light on cover diorama
+    const sunBeam = ctx.createLinearGradient(0, 0, 280, 240);
+    sunBeam.addColorStop(0, 'rgba(255,244,200,.42)');
+    sunBeam.addColorStop(1, 'rgba(255,244,200,0)');
+    ctx.fillStyle = sunBeam;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(220, 0); ctx.lineTo(340, 280); ctx.lineTo(60, 280);
+    ctx.closePath(); ctx.fill();
+
+    // Soft distant paper-cut hills + sun
+    ctx.fillStyle = 'rgba(236,192,118,.68)';
+    ctx.beginPath(); ctx.arc(72, 48, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#E8DFC2';
+    ctx.beginPath();
+    ctx.moveTo(0, 198);
+    ctx.quadraticCurveTo(85, 146, 175, 174);
+    ctx.quadraticCurveTo(280, 140, 380, 168);
+    ctx.quadraticCurveTo(426, 154, 460, 172);
+    ctx.lineTo(460, 198); ctx.closePath(); ctx.fill();
+
+    // Subtle clouds
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = INK.white;
+    const cx1 = ((110 + tSec * 6) % 520) - 30;
+    const cx2 = ((310 + tSec * 4.5) % 520) - 30;
+    Art.blob(ctx, [[cx1 - 12, 42, 10], [cx1, 38, 13], [cx1 + 13, 42, 9]]);
+    Art.blob(ctx, [[cx2 - 10, 56, 8], [cx2 + 2, 53, 11], [cx2 + 12, 57, 8]]);
+    ctx.restore();
+
     ctx.strokeStyle = INK.grid; ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 20; x < 460; x += 20) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, 280); }
@@ -752,6 +800,18 @@
   $('coverBtn').addEventListener('click', () => { Sound.init(); Sound.click(); openCover('main', 'cover'); });
 
   window.addEventListener('keydown', e => {
+    if (!clearModal.hidden) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        $('clearNextBtn').click();
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        $('clearAnotherBtn').click();
+        return;
+      }
+    }
     if (e.key === 'Escape' && !coverScreen.hidden) {
       if (coverMode === 'guideOnly') closeCover(null);
       else if (coverCurView !== 'main') showCoverView('main');

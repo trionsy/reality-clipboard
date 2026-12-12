@@ -76,14 +76,14 @@
     return cy;
   }
 
-  // 立体纸卡面板：带柔和投影、顶面光照渐变、纸边高光与描边
+  // 立体纸卡面板：带柔和投影、顶面光照渐变、手作纸雕内白边与描边
   function paperPanel(ctx, x, y, w, h, topCol, botCol, r = 4, shadow = true) {
     ctx.save();
     if (shadow) {
-      ctx.shadowColor = 'rgba(36,28,20,.18)';
-      ctx.shadowBlur = 8;
-      ctx.shadowOffsetX = 2;
-      ctx.shadowOffsetY = 4;
+      ctx.shadowColor = 'rgba(34,26,18,.20)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 2.5;
+      ctx.shadowOffsetY = 4.5;
     }
     const g = ctx.createLinearGradient(x, y, x, y + h);
     g.addColorStop(0, topCol);
@@ -96,14 +96,24 @@
     ctx.save();
     rr(ctx, x, y, w, h, r);
     ctx.clip();
-    ctx.fillStyle = 'rgba(255,253,247,.32)';
-    ctx.fillRect(x, y, w, Math.min(5, h * 0.2));
-    ctx.fillStyle = 'rgba(36,28,20,.08)';
+    ctx.fillStyle = 'rgba(255,253,247,.38)';
+    ctx.fillRect(x, y, w, Math.min(6, h * 0.2));
+    ctx.fillStyle = 'rgba(34,26,18,.09)';
     ctx.fillRect(x, y + h - Math.min(5, h * 0.16), w, Math.min(5, h * 0.16));
     ctx.restore();
 
+    // Inner die-cut cream highlight rim
+    if (w >= 18 && h >= 18) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,253,248,.46)';
+      ctx.lineWidth = 1.2;
+      rr(ctx, x + 1.5, y + 1.5, Math.max(0, w - 3), Math.max(0, h - 3), Math.max(0, r - 1));
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.strokeStyle = INK.outline;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.9;
     rr(ctx, x, y, w, h, r);
     ctx.stroke();
   }
@@ -488,25 +498,67 @@
 
     drawDriftingClouds(ctx, t, 108, 0.62);
 
+    // Layered paper-cut rolling hills (adds rich diorama depth)
+    ctx.save();
+    ctx.fillStyle = '#E8DFC4';
+    ctx.beginPath();
+    ctx.moveTo(20, floor);
+    for (let hx = 20; hx <= 940; hx += 115) {
+      const hy = floor - 115 - Math.sin((hx + offset * 17) * 0.0085) * 34 - Math.cos((hx + offset * 9) * 0.015) * 14;
+      ctx.quadraticCurveTo(hx + 58, hy - 18, Math.min(940, hx + 115), hy);
+    }
+    ctx.lineTo(940, floor);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,253,248,.6)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Gentle distant origami paper birds drifting in the breeze
+    ctx.strokeStyle = 'rgba(84,74,56,.34)';
+    ctx.lineWidth = 1.4;
+    ctx.lineCap = 'round';
+    for (let b = 0; b < 3; b++) {
+      const bx = 40 + ((190 + b * 270 + offset * 23 + t * (9 + b * 2.5)) % 880);
+      const by = 84 + b * 22 + Math.sin(t * 2.4 + b * 2) * 5;
+      const flap = Math.sin(t * 5.2 + b * 1.9) * 3.2;
+      ctx.beginPath();
+      ctx.moveTo(bx - 7, by + flap);
+      ctx.quadraticCurveTo(bx - 3, by - 4, bx, by);
+      ctx.quadraticCurveTo(bx + 3, by - 4, bx + 7, by + flap);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // Distant silhouette layer
-    ctx.fillStyle = '#E4DFC8';
+    ctx.fillStyle = '#E2DCBF';
     for (let i = 0; i < 12; i++) {
       const x = 16 + i * 82, h = 92 + ((i * 37 + offset) % 58);
       ctx.fillRect(x, floor - h, 66, h);
     }
 
+    // Soft atmospheric perspective haze between far & mid layers
+    const haze = ctx.createLinearGradient(0, floor - 140, 0, floor);
+    haze.addColorStop(0, 'rgba(249,241,220,0)');
+    haze.addColorStop(1, 'rgba(249,241,220,0.42)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(20, floor - 140, 920, 140);
+
     // Midground layered paper houses
     for (let i = 0; i < 13; i++) {
       const x = 12 + i * 77, h = 68 + ((i * 31 + offset) % 62), y = floor - h;
-      ctx.fillStyle = 'rgba(36,28,20,.06)';
+      ctx.fillStyle = 'rgba(34,26,18,.07)';
       ctx.fillRect(x + 4, y + 3, 72, h);
       const hg = ctx.createLinearGradient(x, y, x, floor);
-      hg.addColorStop(0, i % 2 ? '#E7E2CA' : '#D9DEC8');
-      hg.addColorStop(1, i % 2 ? '#D9D2B7' : '#CAD0B8');
+      hg.addColorStop(0, i % 2 ? '#EAE4CC' : '#DCE1CB');
+      hg.addColorStop(1, i % 2 ? '#DAD2B5' : '#CBD1B8');
       ctx.fillStyle = hg;
       ctx.fillRect(x, y, 72, h);
+      // Crisp top paper edge on house facade
+      ctx.fillStyle = 'rgba(255,253,247,.5)';
+      ctx.fillRect(x, y, 72, 2);
       // Pitched paper roof
-      ctx.fillStyle = i % 3 === 0 ? '#D4BA9B' : '#C8CEB8';
+      ctx.fillStyle = i % 3 === 0 ? '#D6B896' : '#C6CEB7';
       ctx.beginPath();
       ctx.moveTo(x - 4, y);
       ctx.lineTo(x + 36, y - 15 - (i % 3) * 4);
@@ -514,11 +566,110 @@
       ctx.closePath();
       ctx.fill();
       // Sunlit windows
-      ctx.fillStyle = '#F6F1DF';
+      ctx.fillStyle = '#F8F2DF';
       for (let k = 0; k < 4; k++) {
         ctx.fillRect(x + 12 + (k % 2) * 30, y + 14 + Math.floor(k / 2) * 26, 12, 16);
       }
     }
+
+    // Subtle ground mist to make foreground interactive props pop
+    const fgMist = ctx.createLinearGradient(0, floor - 36, 0, floor);
+    fgMist.addColorStop(0, 'rgba(247,239,224,0)');
+    fgMist.addColorStop(1, 'rgba(247,239,224,0.34)');
+    ctx.fillStyle = fgMist;
+    ctx.fillRect(20, floor - 36, 920, 36);
+    ctx.restore();
+  }
+
+  // ---------- 统一纸艺氛围光影 + 棉纸肌理后处理（剧场景深感） ----------
+  function drawAtmosphere(ctx, lv, t = 0) {
+    if (!lv) return;
+    const theme = lv.def.theme || 'day';
+    ctx.save();
+
+    // 1. Theme-specific cinematic lighting overlays
+    if (theme === 'day') {
+      // Warm sunlit diagonal shafts from top-left
+      const beam = ctx.createLinearGradient(60, 56, 520, 440);
+      beam.addColorStop(0, 'rgba(255,244,202,0.16)');
+      beam.addColorStop(0.55, 'rgba(255,244,202,0.04)');
+      beam.addColorStop(1, 'rgba(255,244,202,0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(20, 56); ctx.lineTo(390, 56);
+      ctx.lineTo(640, 520); ctx.lineTo(140, 520);
+      ctx.closePath();
+      ctx.fill();
+    } else if (theme === 'dusk') {
+      // Golden-hour amber wash
+      const dusk = ctx.createLinearGradient(0, 56, 0, 420);
+      dusk.addColorStop(0, 'rgba(235,152,86,0.16)');
+      dusk.addColorStop(0.55, 'rgba(242,188,116,0.07)');
+      dusk.addColorStop(1, 'rgba(92,58,42,0.06)');
+      ctx.fillStyle = dusk;
+      ctx.fillRect(20, 56, 920, 464);
+    } else if (theme === 'rain') {
+      // Cool slate overcast depth
+      const cool = ctx.createLinearGradient(0, 56, 0, 520);
+      cool.addColorStop(0, 'rgba(58,86,112,0.10)');
+      cool.addColorStop(1, 'rgba(38,56,74,0.06)');
+      ctx.fillStyle = cool;
+      ctx.fillRect(20, 56, 920, 464);
+    } else if (theme === 'workshop') {
+      // Warm overhead desk-lamp cone
+      const lampCone = ctx.createRadialGradient(480, 62, 24, 480, 260, 440);
+      lampCone.addColorStop(0, 'rgba(255,245,212,0.16)');
+      lampCone.addColorStop(0.7, 'rgba(255,245,212,0.02)');
+      lampCone.addColorStop(1, 'rgba(36,28,18,0.10)');
+      ctx.fillStyle = lampCone;
+      ctx.fillRect(20, 56, 920, 464);
+    } else if (theme === 'gallery') {
+      // Soft twin museum gallery spotlight beams
+      [126, 286].forEach((sx, idx) => {
+        const g = ctx.createRadialGradient(sx, 78, 8, sx, 220, 170);
+        g.addColorStop(0, 'rgba(255,242,202,' + (0.14 + Math.sin(t * 0.8 + idx) * 0.02).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(255,242,202,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(20, 56, 920, 464);
+      });
+    } else if (theme === 'starlight') {
+      // Subtle warm golden shimmer along the left/right cliff edges
+      const rim = ctx.createRadialGradient(480, 280, 140, 480, 280, 520);
+      rim.addColorStop(0, 'rgba(255,232,164,0)');
+      rim.addColorStop(1, 'rgba(12,24,30,0.18)');
+      ctx.fillStyle = rim;
+      ctx.fillRect(20, 56, 920, 464);
+    }
+
+    // 2. Unified cotton watercolor paper grain overlay (binds all art into tactile paper!)
+    fillGrain(ctx, 20, 56, 920, 464, theme === 'night' || theme === 'starlight' ? 0.16 : 0.28);
+
+    // 3. Recessed shadowbox inner border vignette
+    const isDark = theme === 'night' || theme === 'gallery' || theme === 'starlight';
+    const topSh = ctx.createLinearGradient(0, 56, 0, 76);
+    topSh.addColorStop(0, isDark ? 'rgba(8,14,22,0.28)' : 'rgba(54,40,22,0.14)');
+    topSh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topSh;
+    ctx.fillRect(20, 56, 920, 20);
+
+    const botSh = ctx.createLinearGradient(0, 502, 0, 520);
+    botSh.addColorStop(0, 'rgba(0,0,0,0)');
+    botSh.addColorStop(1, isDark ? 'rgba(8,14,22,0.24)' : 'rgba(54,40,22,0.10)');
+    ctx.fillStyle = botSh;
+    ctx.fillRect(20, 502, 920, 18);
+
+    const leftSh = ctx.createLinearGradient(20, 0, 38, 0);
+    leftSh.addColorStop(0, isDark ? 'rgba(8,14,22,0.22)' : 'rgba(54,40,22,0.10)');
+    leftSh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = leftSh;
+    ctx.fillRect(20, 56, 18, 464);
+
+    const rightSh = ctx.createLinearGradient(922, 0, 940, 0);
+    rightSh.addColorStop(0, 'rgba(0,0,0,0)');
+    rightSh.addColorStop(1, isDark ? 'rgba(8,14,22,0.22)' : 'rgba(54,40,22,0.10)');
+    ctx.fillStyle = rightSh;
+    ctx.fillRect(922, 56, 18, 464);
+
     ctx.restore();
   }
 
@@ -2052,7 +2203,7 @@
       else if (lv.def.id <= 8) getExtra()?.drawMechanisms(ctx, lv, t);
       else getExtra2()?.drawMechanisms(ctx, lv, t);
     },
-    drawStickers, drawWalker, drawSticker, composeFolio,
+    drawStickers, drawWalker, drawSticker, composeFolio, drawAtmosphere,
     rr, line, label, wrapText, tape, blob, drawDogEar, drawGap,
     drawCloud, drawLampApple, townBackdrop, morph,
     paperPanel, extrudeRight, glossSphere, woodGrain,

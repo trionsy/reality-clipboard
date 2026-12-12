@@ -13,14 +13,15 @@
     reset: R(610, 6, 98, 44), hint: R(716, 6, 104, 44), sound: R(828, 6, 112, 44),
     rulerPaper: R(604, 6, 336, 44),
     clipboard: R(758, 378, 186, 146),
-    slotTabs: [R(766, 384, 78, 22), R(850, 384, 78, 22)],
+    slotTabs: [R(766, 394, 78, 22), R(850, 394, 78, 22)],
     reclaim: R(776, 484, 150, 34),
     rotBtn: R(766, 484, 40, 34),
     flipBtn: R(810, 484, 40, 34),
     scaleBtn: R(854, 484, 46, 34),
     cancelBtn: R(904, 484, 34, 34),
     hintPaper: R(52, 84, 266, 98), hintClose: R(274, 88, 40, 40),
-    hintBanner: R(204, 64, 552, 58)
+    hintBanner: R(204, 64, 552, 62),
+    hintBannerRight: R(346, 64, 578, 62)
   };
 
   const SCALES = [0.6, 1, 1.75];
@@ -355,24 +356,24 @@
   ];
 
   const INK = {
-    paper: '#F6EEDC', paperWarm: '#EFE3C8', paperShadow: '#DDD0B1',
-    grid: 'rgba(76,57,37,0.065)', grain: 'rgba(76,57,37,0.11)',
-    outline: '#24231D', outlineSoft: '#494235',
-    header: '#E7E0CD', headerBorder: '#7A735D', white: '#FFFDF7',
-    teal: '#2F7A73', tealLight: '#49A197', tealDark: '#1E524E',
-    apple: '#C9463B', appleLight: '#E86A5D', appleDark: '#8E2D24',
-    ochre: '#D9A538', ochreLight: '#F0C662', ochreDark: '#A3771E',
-    clay: '#BF6E4E', clayLight: '#D88D6E', clayDark: '#8B4A31',
-    slate: '#475A63', slateLight: '#6A818C', slateDark: '#2F3D45',
-    night: '#223143', nightDeep: '#162230',
-    mat: '#23463C', matLine: 'rgba(212,230,206,0.16)',
-    gold: '#E3B448', goldBright: '#FFE084',
-    cat: '#E08743', catDark: '#B35D24',
+    paper: '#F7EFE0', paperWarm: '#EFE2C6', paperShadow: '#DACBA9',
+    grid: 'rgba(78,58,36,0.055)', grain: 'rgba(78,58,36,0.10)',
+    outline: '#22211B', outlineSoft: '#4A4336',
+    header: '#EAE2CE', headerBorder: '#7B725B', white: '#FFFDF8',
+    teal: '#29756E', tealLight: '#469F95', tealDark: '#1A4E4A',
+    apple: '#C64739', appleLight: '#E76B5C', appleDark: '#8D2C23',
+    ochre: '#DBA436', ochreLight: '#F2C964', ochreDark: '#A1741B',
+    clay: '#C06E4D', clayLight: '#DA8F6F', clayDark: '#8A482F',
+    slate: '#455963', slateLight: '#68808C', slateDark: '#2C3B43',
+    night: '#203042', nightDeep: '#15212F',
+    mat: '#1F4238', matLine: 'rgba(212,232,210,0.15)',
+    gold: '#E4B547', goldBright: '#FFE28A',
+    cat: '#E28842', catDark: '#B15C22',
     sticker: {
-      stroke: '#FFFDF7', width: 4, shadowColor: 'rgba(36,28,20,0.28)',
-      shadowBlur: 7, shadowOffsetX: 2, shadowOffsetY: 4
+      stroke: '#FFFDF8', width: 4, shadowColor: 'rgba(34,26,18,0.28)',
+      shadowBlur: 8, shadowOffsetX: 2, shadowOffsetY: 4
     },
-    selection: { under: '#FFFDF7', ink: '#24231D', dash: [6, 4], width: 2 }
+    selection: { under: '#FFFDF8', ink: '#22211B', dash: [6, 4], width: 2 }
   };
 
   const SOLUTION_NAMES = {

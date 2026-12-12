@@ -187,17 +187,24 @@
     paperPanel(ctx, 40, 90, 270, 28, INK.tealLight, INK.tealDark, 4, true);
     label(ctx, ct('printShop'), 175, 105, 14, INK.white, 'center', 'middle', true);
 
-    // Embossed Woodblock Character Tiles
-    const drawTypeBlock = (x, y, ch, col) => {
+    // Embossed Woodblock Character Tiles (with subtle EN micro-gloss in English mode)
+    const i18nRef = (typeof globalThis !== 'undefined' && globalThis.I18N) || (typeof window !== 'undefined' && window.I18N) || null;
+    const isEn = !!(i18nRef && i18nRef.getLang && i18nRef.getLang() === 'en');
+    const drawTypeBlock = (x, y, ch, col, enGloss) => {
       paperPanel(ctx, x, y, 70, 70, INK.white, '#EFE7D2', 4, true);
       ctx.strokeStyle = col; ctx.lineWidth = 1.8;
       ctx.strokeRect(x + 6, y + 6, 58, 58);
-      label(ctx, ch, x + 35, y + 37, 40, col, 'center', 'middle', true);
+      if (isEn && enGloss) {
+        label(ctx, ch, x + 35, y + 31, 34, col, 'center', 'middle', true);
+        label(ctx, enGloss, x + 35, y + 57, 9.5, col, 'center', 'middle', true);
+      } else {
+        label(ctx, ch, x + 35, y + 37, 40, col, 'center', 'middle', true);
+      }
     };
-    drawTypeBlock(74, 136, ct('charOpen'), INK.apple);
-    drawTypeBlock(194, 136, ct('charFly'), INK.teal);
+    drawTypeBlock(74, 136, ct('charOpen'), INK.apple, 'OPEN');
+    drawTypeBlock(194, 136, ct('charFly'), INK.teal, 'FLY');
     paperPanel(ctx, 62, 232, 226, 16, '#DA9E74', '#B5774B', 2, false);
-    drawTypeBlock(134, 266, ct('charNone'), INK.outline);
+    drawTypeBlock(134, 266, ct('charNone'), INK.outline, 'NONE');
     label(ctx, ct('printSlogan'), 175, 364, 12.5, '#58645A', 'center');
 
     // Right Antique Bookshop
@@ -248,7 +255,12 @@
     paperPanel(ctx, 444, 140, 124, 54, INK.white, '#EFE7D2', 5, true);
     label(ctx, ct('gatePrefix'), 474, 169, 15, INK.outline, 'center', 'middle', true);
     paperPanel(ctx, 508, 148, 44, 38, opened ? INK.tealLight : INK.appleLight, opened ? INK.tealDark : INK.appleDark, 3, false);
-    label(ctx, opened ? ct('charOpen') : ct('charClosed'), 530, 168, 24, INK.white, 'center', 'middle', true);
+    if (isEn) {
+      label(ctx, opened ? ct('charOpen') : ct('charClosed'), 530, 162, 20, INK.white, 'center', 'middle', true);
+      label(ctx, opened ? 'OPEN' : 'SHUT', 530, 179, 7.5, 'rgba(255,253,247,.9)', 'center', 'middle', true);
+    } else {
+      label(ctx, opened ? ct('charOpen') : ct('charClosed'), 530, 168, 24, INK.white, 'center', 'middle', true);
+    }
 
     // Bottom "止步" Sign
     const flew = lv.cut && lv.cut.flyStamp >= 1;

@@ -82,6 +82,8 @@
       this.tutorialOn = false;
       this.touch = !!this.plat.isCoarsePointer();
       this.mobileMode = !!(this.plat.mobileMode || this.plat.isMiniProgram || this.plat.isSmallViewport());
+      // Desktop already has the bottom dual-slot workbench dock, so hide the bulky in-canvas clipboard by default to avoid occluding right-side props (e.g. Act 12 Goal Arch).
+      this.showCanvasClipboard = !!this.plat.showCanvasClipboard;
 
       this.fx = [];
       this.banner = null;
@@ -260,7 +262,9 @@
         hintTimer: 0,
         hintLevel: 0,
         hintSolId: null,
+        hintStateMsg: null,
         hintSpotlight: null,
+        hintTargetSpotlight: null,
         hintsUsed: 0,
         cutsUsed: 0,
         elapsed: 0,
@@ -442,8 +446,15 @@
       return this.lv && this.lv.def.id === 3 && src && src.state === 'origin' && !this.lv.noteHidden;
     }
 
+    hintBannerRect() {
+      if (this.lv && this.lv.def.id === 3 && this.noteShown()) {
+        return HUD.hintBannerRight || HUD.hintBanner;
+      }
+      return HUD.hintBanner;
+    }
+
     hintBannerShown() {
-      return this.lv && this.lv.def.id !== 3 && this.lv.hintTimer > 0;
+      return !!(this.lv && this.lv.hintTimer > 0 && this.currentHintText());
     }
 
     // ---------- 通用逻辑坐标输入接口（Web 与微信小程序共用！） ----------
@@ -528,8 +539,8 @@
       this.pointerId = pid;
       this.pointer = { x: p.x, y: p.y, in: true };
 
-      // In desktop mode, allow clicking in-canvas clipboard controls
-      if (!this.mobileMode) {
+      // In desktop mode, allow clicking in-canvas clipboard controls only when visible
+      if (!this.mobileMode && this.showCanvasClipboard) {
         if (U.contains(HUD.slotTabs[0], p.x, p.y)) { this.press = { btn: 'slot0', x0: p.x, y0: p.y }; return; }
         if (U.contains(HUD.slotTabs[1], p.x, p.y)) { this.press = { btn: 'slot1', x0: p.x, y0: p.y }; return; }
         if (this.held) {
@@ -553,7 +564,7 @@
       if (this.noteShown() && U.contains(HUD.hintClose, p.x, p.y)) {
         this.press = { btn: 'hintclose', x0: p.x, y0: p.y }; return;
       }
-      if (this.hintBannerShown() && U.contains(HUD.hintBanner, p.x, p.y)) {
+      if (this.hintBannerShown() && U.contains(this.hintBannerRect(), p.x, p.y)) {
         this.press = { btn: 'bannerclose', x0: p.x, y0: p.y }; return;
       }
 
@@ -641,7 +652,7 @@
           // Paste on tap OR drag-release!
           const aim = this.getAimPoint(p.x, p.y, g.dragged);
           this.gesture = null;
-          const hitClip = !this.mobileMode && U.contains(HUD.clipboard, aim.x, aim.y);
+          const hitClip = !this.mobileMode && this.showCanvasClipboard && U.contains(HUD.clipboard, aim.x, aim.y);
           if (U.contains(HUD.scene, aim.x, aim.y) && !hitClip) {
             this.paste(aim.x, aim.y);
           }
@@ -655,17 +666,17 @@
         const moved = U.dist(pr.x0, pr.y0, p.x, p.y);
         const tapTol = this.touch ? 20 : 8;
         let same = false;
-        if (pr.btn === 'slot0') same = U.contains(HUD.slotTabs[0], p.x, p.y);
-        else if (pr.btn === 'slot1') same = U.contains(HUD.slotTabs[1], p.x, p.y);
-        else if (pr.btn === 'reclaim') same = this.canReclaim() && U.contains(HUD.reclaim, p.x, p.y);
-        else if (pr.btn === 'undo') same = !this.held && !this.canReclaim() && this.lv.stickers.length > 0 && U.contains(HUD.reclaim, p.x, p.y);
-        else if (pr.btn === 'rotate') same = !!this.held && U.contains(HUD.rotBtn, p.x, p.y);
-        else if (pr.btn === 'flip') same = !!this.held && U.contains(HUD.flipBtn, p.x, p.y);
-        else if (pr.btn === 'scale') same = !!this.held && U.contains(HUD.scaleBtn, p.x, p.y);
-        else if (pr.btn === 'cancel') same = !!this.held && U.contains(HUD.cancelBtn, p.x, p.y);
+        if (pr.btn === 'slot0') same = this.showCanvasClipboard && U.contains(HUD.slotTabs[0], p.x, p.y);
+        else if (pr.btn === 'slot1') same = this.showCanvasClipboard && U.contains(HUD.slotTabs[1], p.x, p.y);
+        else if (pr.btn === 'reclaim') same = this.showCanvasClipboard && this.canReclaim() && U.contains(HUD.reclaim, p.x, p.y);
+        else if (pr.btn === 'undo') same = this.showCanvasClipboard && !this.held && !this.canReclaim() && this.lv.stickers.length > 0 && U.contains(HUD.reclaim, p.x, p.y);
+        else if (pr.btn === 'rotate') same = this.showCanvasClipboard && !!this.held && U.contains(HUD.rotBtn, p.x, p.y);
+        else if (pr.btn === 'flip') same = this.showCanvasClipboard && !!this.held && U.contains(HUD.flipBtn, p.x, p.y);
+        else if (pr.btn === 'scale') same = this.showCanvasClipboard && !!this.held && U.contains(HUD.scaleBtn, p.x, p.y);
+        else if (pr.btn === 'cancel') same = this.showCanvasClipboard && !!this.held && U.contains(HUD.cancelBtn, p.x, p.y);
         else if (pr.btn === 'hintclose') same = this.noteShown() && U.contains(HUD.hintClose, p.x, p.y);
-        else if (pr.btn === 'bannerclose') same = this.hintBannerShown() && U.contains(HUD.hintBanner, p.x, p.y);
-        else if (pr.btn === 'card') same = U.contains(HUD.clipboard, p.x, p.y);
+        else if (pr.btn === 'bannerclose') same = this.hintBannerShown() && U.contains(this.hintBannerRect(), p.x, p.y);
+        else if (pr.btn === 'card') same = this.showCanvasClipboard && U.contains(HUD.clipboard, p.x, p.y);
 
         if (same && moved < tapTol) this.doButton(pr.btn);
       }
@@ -717,6 +728,7 @@
       if (nextIdx > cur || (cur === 0 && nextIdx === 1) || nextIdx === 2) Sound.scaleUp();
       else Sound.scaleDown();
       this.unlockAchievement('SCALER');
+      this.refreshLiveStateHint();
       this.onUI?.();
     }
 
@@ -727,6 +739,7 @@
       this.held.flipX = next.flipX;
       Sound.rotate();
       this.unlockAchievement('TRANSFORM');
+      this.refreshLiveStateHint();
       this.onUI?.();
     }
 
@@ -737,6 +750,7 @@
       this.held.flipX = next.flipX;
       Sound.flip();
       this.unlockAchievement('TRANSFORM');
+      this.refreshLiveStateHint();
       this.onUI?.();
     }
 
@@ -770,12 +784,106 @@
         case 'scale': this.scaleHeld(); break;
         case 'cancel': Sound.click(); this.cancelGesture(); break;
         case 'hintclose': this.lv.noteHidden = true; Sound.click(); break;
-        case 'bannerclose': this.lv.hintTimer = 0; this.lv.hintSpotlight = null; Sound.click(); break;
+        case 'bannerclose': this.lv.hintTimer = 0; this.lv.hintStateMsg = null; this.lv.hintSpotlight = null; this.lv.hintTargetSpotlight = null; Sound.click(); break;
         default: break;
       }
     }
 
-    // ---------- 三段式智能提示（自动跳过已解锁解法！） ----------
+    // ---------- 状态感知 AI 提示引擎（State-Space Reasoning + 三段渐进提示） ----------
+    findTargetZoneForTag(tag) {
+      const lv = this.lv;
+      if (!lv || !tag) return null;
+      const tgt = lv.def.targets.find(t => t.accepts.includes(tag));
+      return tgt ? tgt.zone : null;
+    }
+
+    evaluateScrapDelta(scrap) {
+      const lv = this.lv;
+      if (!scrap || !lv || !scrap.tag) return null;
+      const tgt = lv.def.targets.find(t => t.accepts.includes(scrap.tag));
+      if (!tgt) return null;
+      const sIdx = scrap.scaleIdx ?? 1;
+      const needFlip = lv.def.id === 6 && scrap.tag === 'arrow_strip'
+        && U.transformDir(-1, 0, scrap.flipX, scrap.rotSteps)[0] !== 1;
+      const needRot = (lv.def.id === 7 && scrap.tag === 'door_art'
+        && U.transformDir(-1, 0, scrap.flipX, scrap.rotSteps)[1] !== -1)
+        || (lv.def.id === 1 && scrap.tag === 'tree_trunk' && ((scrap.rotSteps || 0) & 1) !== 1);
+      const needScaleUp = ((lv.def.id === 9 && (scrap.tag === 'mini_key' || scrap.tag === 'mini_plane'))
+        || (lv.def.id === 12 && scrap.tag === 'washi_tape')
+        || (lv.def.id === 3 && scrap.tag === 'sign_board')
+        || (lv.def.id === 8 && scrap.tag === 'draft_note')) && sIdx !== 2;
+      const needScaleDown = (lv.def.id === 9 && scrap.tag === 'walker_mini' && sIdx !== 0);
+      return { tgt, needRot, needFlip, needScaleUp, needScaleDown, needScale: needScaleUp || needScaleDown };
+    }
+
+    analyzeStateForHint() {
+      const lv = this.lv;
+      if (!lv) return null;
+
+      // Priority 1: Active held scrap solves a target -> exact real-time transform/drop guidance
+      if (this.held && this.held.tag) {
+        const d = this.evaluateScrapDelta(this.held);
+        if (d) {
+          const src = lv.sources.find(s => s.id === this.held.srcId);
+          const label = src ? (I18N ? I18N.sourceLabel(src.id, src.label) : src.label) : '';
+          let key = 'aiReadyPaste';
+          if (d.needRot) key = 'aiNeedRot';
+          else if (d.needFlip) key = 'aiNeedFlip';
+          else if (d.needScaleUp) key = 'aiNeedScaleUp';
+          else if (d.needScaleDown) key = 'aiNeedScaleDown';
+          return {
+            kind: 'state',
+            msg: this.t(key, { label }),
+            targetZone: d.tgt.zone
+          };
+        }
+      }
+
+      // Priority 2: Other clipboard slot already holds a usable scrap
+      const otherIdx = this.activeSlot === 0 ? 1 : 0;
+      const otherScrap = this.slots[otherIdx];
+      if (otherScrap && otherScrap.tag) {
+        const d = this.evaluateScrapDelta(otherScrap);
+        if (d) {
+          const src = lv.sources.find(s => s.id === otherScrap.srcId);
+          const label = src ? (I18N ? I18N.sourceLabel(src.id, src.label) : src.label) : '';
+          return {
+            kind: 'state',
+            msg: this.t('aiSwitchSlot', { slot: otherIdx === 0 ? '①' : '②', label }),
+            targetZone: d.tgt.zone
+          };
+        }
+      }
+
+      // Priority 3: Key singleton scrap was pasted in wrong spot -> tell player to reclaim
+      if (this.canReclaim()) {
+        const lastId = lv.stuckOrder[lv.stuckOrder.length - 1];
+        const stuckSrc = lv.sources.find(s => s.id === lastId && s.state === 'stuck')
+          || lv.sources.find(s => s.state === 'stuck');
+        if (stuckSrc) {
+          const label = I18N ? I18N.sourceLabel(stuckSrc.id, stuckSrc.label) : stuckSrc.label;
+          return {
+            kind: 'state',
+            msg: this.t('aiReclaimHint', { label }),
+            targetZone: this.findTargetZoneForTag(stuckSrc.tag)
+          };
+        }
+      }
+
+      return null;
+    }
+
+    refreshLiveStateHint() {
+      const lv = this.lv;
+      if (!lv || lv.hintTimer <= 0 || lv.hintLevel !== 4) return;
+      const res = this.analyzeStateForHint();
+      if (res) {
+        lv.hintStateMsg = res.msg;
+        lv.hintTimer = Math.max(lv.hintTimer, 5.5);
+        lv.hintTargetSpotlight = res.targetZone ? { rect: res.targetZone, t: 5.5 } : null;
+      }
+    }
+
     pickHintSolution() {
       const lv = this.lv;
       if (this.mode === 'challenge' && this.activeChallenge) {
@@ -787,6 +895,21 @@
 
     showHint() {
       const lv = this.lv;
+      // 1. Check live state-aware AI reasoning first (when player holds/misplaced a key scrap)
+      const stateHint = this.analyzeStateForHint();
+      if (stateHint) {
+        lv.hintLevel = 4; // 4 = real-time AI state reasoning mode
+        lv.hintStateMsg = stateHint.msg;
+        lv.hintSolId = null;
+        lv.hintTimer = 6.5;
+        lv.hintSpotlight = null;
+        lv.hintTargetSpotlight = stateHint.targetZone ? { rect: stateHint.targetZone, t: 6.5 } : null;
+        lv.hintsUsed++;
+        this.onUI?.();
+        return;
+      }
+
+      // 2. Act 3 special: first click reveals the cuttable physical hint note!
       if (lv.def.id === 3) {
         const src = lv.sources.find(s => s.id === 'note');
         if (src && src.state === 'origin' && lv.noteHidden) {
@@ -796,16 +919,17 @@
           this.onUI?.();
           return;
         }
-        if (src && src.state === 'held') { this.showBubble(this.tt('noteHeld'), 480, 120); return; }
-        if (src && src.state === 'stuck') { this.showBubble(this.tt('noteStuck'), 480, 120); return; }
       }
 
+      // 3. Progressive 3-tier AI goal-directed hint (automatically skips discovered solutions)
+      lv.hintStateMsg = null;
       const targetSol = this.pickHintSolution();
       if (!targetSol) {
         lv.hintSolId = null;
         lv.hintLevel = 1;
         lv.hintTimer = 4.2;
         lv.hintSpotlight = null;
+        lv.hintTargetSpotlight = null;
         this.onUI?.();
         return;
       }
@@ -819,16 +943,19 @@
       lv.hintsUsed++;
       lv.hintTimer = lv.hintLevel === 3 ? 7.5 : 5.5;
 
-      // Tier 2 & 3 visually spotlight the exact source object!
-      if (lv.hintLevel >= 2) {
-        const srcId = lv.def.solutionSources && lv.def.solutionSources[targetSol];
-        const src = lv.sources.find(s => s.id === srcId && s.state === 'origin');
-        if (src) {
-          if (src.id === 'note') lv.noteHidden = false;
-          lv.hintSpotlight = { srcId: src.id, t: 5.5 };
-        }
+      const srcId = lv.def.solutionSources && lv.def.solutionSources[targetSol];
+      const src = lv.sources.find(s => s.id === srcId && s.state === 'origin');
+      if (lv.hintLevel >= 2 && src) {
+        if (src.id === 'note') lv.noteHidden = false;
+        lv.hintSpotlight = { srcId: src.id, t: lv.hintTimer };
       } else {
         lv.hintSpotlight = null;
+      }
+      if (lv.hintLevel >= 3 && src) {
+        const tz = this.findTargetZoneForTag(src.tag);
+        lv.hintTargetSpotlight = tz ? { rect: tz, t: lv.hintTimer } : null;
+      } else {
+        lv.hintTargetSpotlight = null;
       }
       this.onUI?.();
     }
@@ -836,6 +963,7 @@
     currentHintText() {
       const lv = this.lv;
       if (!lv || lv.hintTimer <= 0) return '';
+      if (lv.hintLevel === 4 && lv.hintStateMsg) return lv.hintStateMsg;
       if (!lv.hintSolId) return this.t('hintAllSolved');
       if (lv.hintLevel >= 3) return I18N ? I18N.solutionStep(lv.hintSolId) : lv.def.deepHint;
       if (lv.hintLevel === 2) {
@@ -912,13 +1040,14 @@
       lv.cutsUsed++;
       if (this.slots[0] && this.slots[1]) this.unlockAchievement('DUAL_SLOT');
 
-      this.thumbFly = this.mobileMode ? null : { t: 0, dur: 180, rect: { ...rect } };
+      this.thumbFly = (this.mobileMode || !this.showCanvasClipboard) ? null : { t: 0, dur: 180, rect: { ...rect } };
       this.spawnFx(cpt.x, cpt.y, 10, [INK.white, INK.tealLight, INK.goldBright], 'confetti', 80);
       Sound.cut();
       if (this.tutorialOn) {
         this.tutorialOn = false;
         this.markTutorial();
       }
+      this.refreshLiveStateHint();
       this.onUI?.();
     }
 
@@ -1063,7 +1192,9 @@
       this.gesture = null;
       this.bubble = null;
       lv.hintTimer = 0;
+      lv.hintStateMsg = null;
       lv.hintSpotlight = null;
+      lv.hintTargetSpotlight = null;
       Sound.paste();
       Sound.success();
       lv.runner = this.buildCutscene(effect);
@@ -1692,11 +1823,19 @@
       if (this.phase === 'play') lv.elapsed += dt;
       if (lv.hintTimer > 0) {
         lv.hintTimer -= dt;
-        if (lv.hintTimer <= 0) lv.hintSpotlight = null;
+        if (lv.hintTimer <= 0) {
+          lv.hintStateMsg = null;
+          lv.hintSpotlight = null;
+          lv.hintTargetSpotlight = null;
+        }
       }
       if (lv.hintSpotlight) {
         lv.hintSpotlight.t -= dt;
         if (lv.hintSpotlight.t <= 0) lv.hintSpotlight = null;
+      }
+      if (lv.hintTargetSpotlight) {
+        lv.hintTargetSpotlight.t -= dt;
+        if (lv.hintTargetSpotlight.t <= 0) lv.hintTargetSpotlight = null;
       }
       if (lv.notePulse > 0) lv.notePulse -= dt;
       if (this.bubble) {
@@ -1842,6 +1981,7 @@
       Art.drawStickers(c, this.lv);
       Art.drawMechanisms(c, this.lv, this.time);
       Art.drawWalker(c, this.lv.walker, this.time, this.lv);
+      Art.drawAtmosphere?.(c, this.lv, this.time);
       c.restore();
 
       d.setTransform(1, 0, 0, 1, 0, 0);
@@ -1978,6 +2118,25 @@
         }
       }
 
+      // Target-Zone AI Reasoning Spotlight (pulsing teal halo over drop destination)
+      if (lv.hintTargetSpotlight && this.phase === 'play') {
+        const zr = lv.hintTargetSpotlight.rect;
+        const pulse = 0.5 + 0.5 * Math.sin(this.time * 5.2);
+        ctx.save();
+        ctx.fillStyle = 'rgba(41,117,110,' + (0.08 + 0.08 * pulse).toFixed(3) + ')';
+        Art.rr(ctx, zr.x, zr.y, zr.w, zr.h, 8);
+        ctx.fill();
+        ctx.shadowColor = 'rgba(70,159,149,.65)';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = 'rgba(41,117,110,' + (0.58 + 0.36 * pulse).toFixed(2) + ')';
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash([8, 5]);
+        ctx.lineDashOffset = -(this.time * 28) % 13;
+        Art.rr(ctx, zr.x, zr.y, zr.w, zr.h, 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Active Marquee Selection + Magnetic Snap Feedback
       if (this.selection && this.selection.w > 0 && this.selection.h > 0) {
         const r = this.selection;
@@ -2013,8 +2172,9 @@
       extra?.drawParticles(ctx, this.fx);
 
       // Held Scrap Floating Preview (with Mobile Finger-Offset Aim Loupe & Target Snap Ring!)
+      const overCanvasClip = !this.mobileMode && this.showCanvasClipboard && U.contains(HUD.clipboard, this.pointer.x, this.pointer.y);
       const showPreview = this.held && this.phase === 'play'
-        && (this.gesture?.kind === 'paste' || (!this.touch && this.pointer.in && !U.contains(HUD.clipboard, this.pointer.x, this.pointer.y)));
+        && (this.gesture?.kind === 'paste' || (!this.touch && this.pointer.in && !overCanvasClip));
       if (showPreview) {
         const isDraggingTouch = (this.touch || this.mobileMode) && this.gesture?.kind === 'paste' && this.gesture.dragged;
         const aim = this.getAimPoint(this.pointer.x, this.pointer.y, isDraggingTouch);
@@ -2088,9 +2248,9 @@
       // Bubbles
       this.drawBubble(ctx);
 
-      // Desktop In-Canvas Clipboard + Contextual Held Pill
-      if (!this.mobileMode) {
-        if (this.held && this.mode !== 'collage') {
+      // Optional In-Canvas Clipboard + Clean Top-Centered Contextual Pill (zero right-side occlusion!)
+      if (!this.mobileMode && this.showCanvasClipboard) {
+        if (this.held && this.mode !== 'collage' && !this.hintBannerShown()) {
           const { msg } = this.heldNeedHint();
           ctx.save();
           ctx.font = '700 12.5px ' + FONT;
@@ -2102,16 +2262,19 @@
           ctx.restore();
         }
         this.drawClipboard(ctx);
-      } else if (this.held && this.phase === 'play' && this.mode !== 'collage') {
-        // Mobile top-centered contextual floating pill
-        const { msg } = this.heldNeedHint();
+      } else if (this.held && this.phase === 'play' && this.mode !== 'collage' && !this.hintBannerShown()) {
+        // Unobtrusive top-centered floating contextual status pill
+        const { msg, needRot, needFlip, needScale } = this.heldNeedHint();
+        const needsAction = needRot || needFlip || needScale;
         ctx.save();
-        ctx.font = '700 13.5px ' + FONT;
-        const pw = Math.min(880, Math.ceil(ctx.measureText(msg).width) + 28);
-        const px = 480 - pw / 2;
+        ctx.font = '700 13px ' + FONT;
+        const badge = needsAction ? '✦ ' : '✓ ';
+        const fullTxt = badge + msg;
+        const pw = Math.min(860, Math.ceil(ctx.measureText(fullTxt).width) + 30);
+        const px = (lv.def.id === 3 && this.noteShown()) ? Math.max(336, 620 - pw / 2) : (480 - pw / 2);
         const py = 64;
-        Art.paperPanel(ctx, px, py, pw, 30, INK.white, '#F5ECD8', 6, true);
-        Art.label(ctx, msg, 480, py + 15.5, 13.5, INK.tealDark, 'center', 'middle', true);
+        Art.paperPanel(ctx, px, py, pw, 30, INK.white, needsAction ? '#FDF2E6' : '#EBF6F3', 15, true);
+        Art.label(ctx, fullTxt, px + pw / 2, py + 15.5, 13, needsAction ? INK.appleDark : INK.tealDark, 'center', 'middle', true);
         ctx.restore();
       }
 
@@ -2179,18 +2342,20 @@
 
     drawHintBanner(ctx) {
       const lv = this.lv;
-      const b = HUD.hintBanner;
+      const b = this.hintBannerRect();
       const text = this.currentHintText();
-      const prefixKey = lv.hintLevel >= 3 ? 'hintPrefix3' : lv.hintLevel === 2 ? 'hintPrefix2' : 'hintPrefix1';
-      Art.paperPanel(ctx, b.x, b.y, b.w, b.h, INK.white, '#F8F0DC', 6, true);
+      const prefixKey = lv.hintLevel === 4 ? 'hintPrefixState'
+        : lv.hintLevel >= 3 ? 'hintPrefix3'
+        : lv.hintLevel === 2 ? 'hintPrefix2' : 'hintPrefix1';
+      Art.paperPanel(ctx, b.x, b.y, b.w, b.h, INK.white, lv.hintLevel === 4 ? '#EDF7F5' : '#F8F0DC', 7, true);
       Art.tape(ctx, b.x + b.w / 2 - 24, b.y - 7, 48, 13, -1);
 
-      ctx.fillStyle = INK.outline;
-      ctx.font = '13.5px ' + FONT;
+      ctx.fillStyle = lv.hintLevel === 4 ? INK.tealDark : INK.outline;
+      ctx.font = '600 13px ' + FONT;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      Art.wrapText(ctx, this.ct(prefixKey) + text, b.x + 14, b.y + 11, b.w - 48, 18);
-      Art.label(ctx, '×', b.x + b.w - 16, b.y + 15, 16, 'rgba(41,40,33,.45)', 'center', 'middle');
+      Art.wrapText(ctx, this.ct(prefixKey) + text, b.x + 14, b.y + 11, b.w - 44, 18);
+      Art.label(ctx, '×', b.x + b.w - 16, b.y + 16, 16, 'rgba(41,40,33,.45)', 'center', 'middle');
     }
 
     slotRect() {
@@ -2227,16 +2392,16 @@
       ctx.fillStyle = INK.white;
       ctx.fillRect(r.x + r.w / 2 - 11, r.y - 3, 22, 4);
 
-      // Dual Slot Tabs (Slot 1 & Slot 2)
+      // Dual Slot Tabs (Slot 1 & Slot 2) — drawn at exact HUD.slotTabs bounds!
       HUD.slotTabs.forEach((tb, idx) => {
         const active = this.activeSlot === idx;
         const hasItem = !!this.slots[idx];
         ctx.fillStyle = active ? INK.teal : (hasItem ? '#E8DEC3' : 'rgba(232,222,195,.45)');
-        Art.rr(ctx, tb.x, tb.y + 10, tb.w, 22, 4); ctx.fill();
+        Art.rr(ctx, tb.x, tb.y, tb.w, tb.h, 4); ctx.fill();
         ctx.strokeStyle = active ? INK.tealDark : 'rgba(85,71,53,.35)';
         ctx.lineWidth = 1; ctx.stroke();
         const tag = (idx === 0 ? '① ' : '② ') + (hasItem ? '●' : '○');
-        Art.label(ctx, tag, tb.x + tb.w / 2, tb.y + 21.5, 11.5, active ? INK.white : INK.outline, 'center', 'middle', active);
+        Art.label(ctx, tag, tb.x + tb.w / 2, tb.y + tb.h / 2 + 0.5, 11.5, active ? INK.white : INK.outline, 'center', 'middle', active);
       });
 
       const slot = this.slotRect();
