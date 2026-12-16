@@ -6,6 +6,11 @@
       <text class="act-title">{{actTitle}}</text>
       <text class="act-arrow">▾</text>
     </view>
+    <view class="inline-obj" wx:if="{{isLandscape}}">
+      <text class="obj-tag">{{mode === 'challenge' ? '🏆' : mode === 'collage' ? '🎨' : ui.objectiveTag}}</text>
+      <text class="obj-text">{{objectiveBarText}}</text>
+      <text class="obj-progress">{{foundCount}}/36</text>
+    </view>
     <view class="top-tools">
       <view class="chip {{mode === 'collage' ? 'chip-active' : ''}}" bindtap="onToggleCollage">
         {{mode === 'collage' ? ui.modeCollage : ui.modeStory}}
@@ -16,8 +21,8 @@
     </view>
   </view>
 
-  <!-- 目标 / 挑战提示条 -->
-  <view class="obj-strip {{mode === 'challenge' ? 'challenge-bg' : mode === 'collage' ? 'collage-bg' : ''}}">
+  <!-- 竖屏目标 / 挑战提示条 -->
+  <view class="obj-strip {{mode === 'challenge' ? 'challenge-bg' : mode === 'collage' ? 'collage-bg' : ''}}" wx:if="{{!isLandscape}}">
     <text class="obj-tag">{{mode === 'challenge' ? '🏆' : mode === 'collage' ? '🎨' : ui.objectiveTag}}</text>
     <text class="obj-text">{{objectiveBarText}}</text>
     <text class="obj-progress">{{foundCount}}/36</text>
@@ -31,6 +36,7 @@
           type="2d"
           id="gameCanvas"
           class="game-canvas"
+          style="{{canvasStyle}}"
           disable-scroll="true"
           bindtouchstart="onTouchStart"
           bindtouchmove="onTouchMove"

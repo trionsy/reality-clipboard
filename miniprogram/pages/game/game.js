@@ -5,6 +5,7 @@ Page({
   data: {
     ui: {},
     isLandscape: false,
+    canvasStyle: '',
     levelIndex: 0,
     actNum: '01',
     actTitle: '',
@@ -65,6 +66,7 @@ Page({
   onResize() {
     this.updateOrientation();
     setTimeout(() => this.remeasureCanvas(), 120);
+    setTimeout(() => this.remeasureCanvas(), 360);
   },
 
   onUnload() {
@@ -79,7 +81,25 @@ Page({
   updateOrientation() {
     try {
       const info = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync();
-      this.setData({ isLandscape: info.windowWidth > info.windowHeight });
+      const ww = info.windowWidth || 390;
+      const wh = info.windowHeight || 700;
+      const isLandscape = ww > wh;
+      let cw, ch;
+      if (isLandscape) {
+        // Reserve compact top bar (~44px) and right-hand thumb panel (~208px) so 16:9 canvas maximizes screen height
+        const availW = Math.max(260, ww - 224);
+        const availH = Math.max(160, wh - 54);
+        cw = Math.floor(Math.min(availW, availH * (960 / 540)));
+        ch = Math.floor(cw * (540 / 960));
+      } else {
+        const availW = Math.max(280, ww - 18);
+        cw = Math.floor(availW);
+        ch = Math.floor(cw * (540 / 960));
+      }
+      this.setData({
+        isLandscape,
+        canvasStyle: `width:${cw}px;height:${ch}px;`
+      });
     } catch (e) { /* ignore */ }
   },
 
@@ -140,6 +160,8 @@ Page({
         this.game.setMode('collage');
       }
       this.syncUI(true);
+      setTimeout(() => this.remeasureCanvas(), 220);
+      setTimeout(() => this.remeasureCanvas(), 500);
     });
   },
 

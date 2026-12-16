@@ -119,9 +119,9 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   min-height: 0;
-  gap: 12rpx;
+  gap: 20rpx;
 }
 
 .stage-wrap {
@@ -132,19 +132,19 @@
 }
 
 .stage-mat {
-  width: 100%;
-  padding: 10rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
   background: #23463C;
-  border: 3rpx solid #18322B;
-  border-radius: 16rpx;
-  box-shadow: 0 6rpx 0 #C7C6B2;
+  border: 2px solid #18322B;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #C7C6B2;
 }
 
 .game-canvas {
-  width: 100%;
-  height: 400rpx;
   display: block;
-  border-radius: 8rpx;
+  border-radius: 6px;
   background: #F6EEDC;
 }
 
@@ -294,18 +294,126 @@
   font-weight: 700;
 }
 
-/* 横屏沉浸模式 */
+/* 横屏沉浸大视野模式（px 布局避免横屏 rpx 放大失真） */
+.game-page.landscape {
+  padding: 4px 10px 6px;
+}
+.game-page.landscape .top-bar {
+  margin-bottom: 5px;
+  gap: 8px;
+}
+.game-page.landscape .act-pill {
+  padding: 4px 11px;
+  border-width: 1.5px;
+  max-width: none;
+  flex-shrink: 0;
+}
+.game-page.landscape .act-num { font-size: 12px; }
+.game-page.landscape .act-title { font-size: 13px; }
+.game-page.landscape .act-arrow { font-size: 11px; }
+.game-page.landscape .inline-obj {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #FFFDF7;
+  border: 1.5px solid #C8C6B2;
+  border-radius: 8px;
+}
+.game-page.landscape .obj-tag { font-size: 11px; padding: 2px 6px; border-radius: 5px; }
+.game-page.landscape .obj-text { font-size: 12px; }
+.game-page.landscape .obj-progress { font-size: 12px; }
+.game-page.landscape .top-tools { gap: 5px; flex-shrink: 0; }
+.game-page.landscape .chip {
+  padding: 4px 9px;
+  border-width: 1.5px;
+  border-radius: 7px;
+  font-size: 12px;
+}
 .game-page.landscape .main-area {
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 .game-page.landscape .stage-wrap {
-  flex: 1.55;
+  flex: 1;
+  width: auto;
+  height: 100%;
+}
+.game-page.landscape .stage-mat {
+  padding: 5px;
+  border-radius: 9px;
 }
 .game-page.landscape .thumb-dock {
-  flex: 1;
+  width: 196px;
+  flex-shrink: 0;
+  align-self: stretch;
+  padding: 8px;
+  gap: 6px;
+  border-width: 1.5px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #C7C6B2;
   justify-content: space-between;
 }
+.game-page.landscape .status-pill {
+  padding: 5px 8px;
+  border-radius: 7px;
+}
+.game-page.landscape .status-title { font-size: 12px; }
+.game-page.landscape .status-copy { font-size: 11px; line-height: 1.3; }
+.game-page.landscape .slot-row { gap: 5px; }
+.game-page.landscape .slot-box {
+  padding: 6px 7px;
+  border-width: 1.5px;
+  border-radius: 8px;
+  gap: 4px;
+}
+.game-page.landscape .slot-idx { font-size: 12px; }
+.game-page.landscape .slot-name { font-size: 11px; }
+.game-page.landscape .slot-meta { font-size: 10px; }
+.game-page.landscape .transform-row,
+.game-page.landscape .utility-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.game-page.landscape .dock-btn {
+  height: 44px;
+  padding: 3px 4px;
+  border-width: 1.5px;
+  border-radius: 9px;
+  gap: 1px;
+}
+.game-page.landscape .dock-ico { font-size: 15px; }
+.game-page.landscape .dock-lbl { font-size: 11px; }
+.game-page.landscape .clear-card {
+  max-width: 440px;
+  padding: 16px 18px;
+}
+.game-page.landscape .clear-stars { font-size: 24px; margin: 2px 0; }
+.game-page.landscape .clear-sol { font-size: 18px; margin: 2px 0; }
+.game-page.landscape .clear-sub { font-size: 12px; margin-bottom: 8px; }
+.game-page.landscape .clear-stats { padding: 7px; margin-bottom: 10px; }
+.game-page.landscape .cs-lbl { font-size: 11px; }
+.game-page.landscape .cs-val { font-size: 16px; }
+.game-page.landscape .full-w { height: 38px; font-size: 14px; }
+.game-page.landscape .clear-sub-btns { margin-top: 8px; gap: 8px; }
+.game-page.landscape .drawer-sheet {
+  max-height: 85vh;
+  padding: 12px 16px;
+  border-radius: 14px 14px 0 0;
+}
+.game-page.landscape .drawer-title { font-size: 16px; }
+.game-page.landscape .drawer-grid {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.game-page.landscape .drawer-item { padding: 8px 10px; border-radius: 8px; }
+.game-page.landscape .di-num,
+.game-page.landscape .di-name { font-size: 12px; }
 
 /* 过关弹窗 */
 .modal-mask {
