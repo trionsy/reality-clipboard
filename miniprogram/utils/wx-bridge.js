@@ -29,6 +29,7 @@ function init() {
   if (initialized) return;
   initialized = true;
 
+  if (typeof globalThis !== 'undefined' && !globalThis.I18N) globalThis.I18N = I18N;
   I18N.setStorage(wxStorage);
   Sound.configure({
     storage: wxStorage,
